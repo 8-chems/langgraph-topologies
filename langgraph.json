@@ -1,0 +1,12 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "sequential_chain":   "./graphs/sequential.py:graph",
+    "cyclic_agent":       "./graphs/cyclic_agent.py:graph",
+    "branching_router":   "./graphs/branching.py:graph",
+    "supervisor":         "./graphs/supervisor.py:graph",
+    "multi_agent":        "./graphs/multi_agent.py:graph",
+    "hierarchical_teams": "./graphs/hierarchical.py:graph"
+  },
+  "env": ".env"
+}

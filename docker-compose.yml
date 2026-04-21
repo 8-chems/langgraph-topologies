@@ -1,0 +1,62 @@
+services:
+
+  # ── Streamlit UI ────────────────────────────────────────────────────────
+  streamlit:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/app
+      - memory_data:/app/memory
+    working_dir: /app
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0 --server.headless=true
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
+      - LANGCHAIN_TRACING_V2=${LANGCHAIN_TRACING_V2:-true}
+      - LANGCHAIN_PROJECT=${LANGCHAIN_PROJECT:-langgraph-topologies}
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-}
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  # ── LangGraph API Server (powers LangGraph Studio) ──────────────────────
+  langgraph-api:
+    image: langchain/langgraph-api:latest
+    ports:
+      - "8123:8000"
+    volumes:
+      - .:/app
+    working_dir: /app
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
+      - LANGCHAIN_TRACING_V2=${LANGCHAIN_TRACING_V2:-true}
+      - LANGCHAIN_PROJECT=${LANGCHAIN_PROJECT:-langgraph-topologies}
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-}
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── CLI runner (optional) ───────────────────────────────────────────────
+  runner:
+    build: .
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
+      - LANGCHAIN_TRACING_V2=${LANGCHAIN_TRACING_V2:-true}
+      - LANGCHAIN_PROJECT=${LANGCHAIN_PROJECT:-langgraph-topologies}
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-}
+    env_file:
+      - .env
+    stdin_open: true
+    tty: true
+    profiles:
+      - cli
+
+volumes:
+  memory_data:
